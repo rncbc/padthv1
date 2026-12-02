@@ -209,6 +209,11 @@ public:
 
 	virtual void updateTuning() = 0;
 
+	void setCompressEQPreset(int index);
+	int compressEQPreset() const;
+
+	void resetCompressEQPreset();
+
 private:
 
 	padthv1_impl *m_pImpl;

@@ -190,6 +190,23 @@ void padthv1_ui::resetTuning (void)
 }
 
 
+void padthv1_ui::setCompressEQPreset ( int index )
+{
+	m_pPadth->setCompressEQPreset(index);
+}
+
+int padthv1_ui::compressEQPreset (void) const
+{
+	return m_pPadth->compressEQPreset();
+}
+
+
+void padthv1_ui::resetCompressEQPreset (void)
+{
+	m_pPadth->resetCompressEQPreset();
+}
+
+
 // MIDI note/octave name helper (static).
 QString padthv1_ui::noteName ( int note )
 {

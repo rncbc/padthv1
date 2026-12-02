@@ -784,6 +784,15 @@ void padthv1widget::updateParamEx ( padthv1::ParamIndex index, float fValue )
 		m_ui.StatusBar->keybd()->setVelocity(vel);
 		break;
 	}
+	case padthv1::DYN1_COMPRESS:
+		if (fValue > 0.5f) {
+			padthv1_config *pConfig = padthv1_config::getInstance();
+			if (pConfig) {
+				const int iCompressEQPreset = pConfig->iDefaultEQPreset + 1;
+				updateParam(padthv1::DYN1_COMPRESS, float(iCompressEQPreset));
+			}
+		}
+		break;
 	default:
 		break;
 	}

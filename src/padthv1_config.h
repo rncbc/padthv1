@@ -28,12 +28,43 @@
 
 #include <QSettings>
 #include <QStringList>
+#include <QList>
 
 // forward decls.
 class padthv1_programs;
 class padthv1_controls;
 
 class QDir;
+
+
+//-------------------------------------------------------------------------
+// padthv1_eq_band - parametric EQ band settings.
+// Band types are fixed by position: low=LoShelf, mid=Peak, high=HiShelf.
+//
+
+struct padthv1_eq_band
+{
+	float freq;  // Hz          — band center/shelf frequency
+	float q;     // Q factor    — bandwidth / resonance
+	float gain;  // dB  -70..+6 — band gain (0 = unity/flat)
+};
+
+
+//-------------------------------------------------------------------------
+// padthv1_eq_preset - Named EQ preset slot (index 2+).
+//
+
+struct padthv1_eq_preset
+{
+	QString name;         // user-visible label for the preset slot
+
+	float attack;         // compressor atack time (millseconds)
+	float release;        // compressor release time (ms)
+
+	padthv1_eq_band low;  // Peak (low-band EQ)
+	padthv1_eq_band mid;  // LoShelf (mid-band EQ)
+	padthv1_eq_band high; // HiShelf (high-band EQ)
+};
 
 
 //-------------------------------------------------------------------------
@@ -114,6 +145,15 @@ public:
 	void loadControls(padthv1_controls *pControls);
 	void saveControls(padthv1_controls *pControls);
 
+	// DYN1_COMPRESS value used by default for new voices
+	// (index 0=Off, 1=Legacy, 2+=custom slot)
+	int iDefaultEQPreset;
+
+	QList<padthv1_eq_preset> eq_presets;
+
+	void loadEQPresets();
+	void saveEQPresets();
+
 protected:
 
 	// Absolute/relative path functors.
@@ -156,4 +196,3 @@ private:
 #endif	// __padthv1_config_h
 
 // end of padthv1_config.h
-

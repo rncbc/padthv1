@@ -199,6 +199,7 @@ void padthv1widget_lv2::port_event ( uint32_t port_index,
 			= padthv1::ParamIndex(port_index - padthv1_lv2::ParamBase);
 		const float fValue = *(float *) buffer;
 		setParamValue(index, fValue);
+		updatePresetPlaceholder();
 	}
 }
 

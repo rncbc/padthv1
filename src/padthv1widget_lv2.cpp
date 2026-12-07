@@ -108,6 +108,7 @@ padthv1widget_lv2::padthv1widget_lv2 ( padthv1_lv2 *pPadth,
 	}
 
 	// Initialize (user) interface stuff...
+	m_pPadth = pPadth;
 	m_pPadthUi = new padthv1_lv2ui(pPadth, controller, write_function);
 
 #ifdef CONFIG_LV2_UI_EXTERNAL
@@ -119,6 +120,7 @@ padthv1widget_lv2::padthv1widget_lv2 ( padthv1_lv2 *pPadth,
 
 	// Initialise preset stuff...
 	clearPreset();
+	updatePresetPlaceholder();
 
 	// Initial update, always...
 	updateSample();
@@ -206,6 +208,68 @@ void padthv1widget_lv2::updateParam (
 	padthv1::ParamIndex index, float fValue ) const
 {
 	m_pPadthUi->write_function(index, fValue);
+}
+
+void padthv1widget_lv2::newPreset (void)
+{
+	padthv1widget::newPreset();
+
+	if (m_pPadth) {
+		m_pPadth->setPresetName(QString());
+		m_pPadth->setPresetDirty(false);
+		setPresetPlaceholder(QString());
+	}
+}
+
+bool padthv1widget_lv2::loadPreset (
+	const QString& sPreset, const QString& sPresetFile )
+{
+	const bool bLoad = padthv1widget::loadPreset(sPreset, sPresetFile);
+
+	if (bLoad && m_pPadth) {
+		m_pPadth->setPresetName(sPreset);
+		m_pPadth->setPresetDirty(false);
+		updatePresetPlaceholder();
+	}
+
+	return bLoad;
+}
+
+bool padthv1widget_lv2::savePreset (
+	const QString& sPreset, const QString& sPresetFile )
+{
+	const bool bSave = padthv1widget::savePreset(sPreset, sPresetFile);
+
+	if (bSave && m_pPadth) {
+		m_pPadth->setPresetName(sPreset);
+		m_pPadth->setPresetDirty(false);
+		setPresetPlaceholder(sPreset);
+	}
+
+	return bSave;
+}
+
+void padthv1widget_lv2::updateDirtyPreset ( bool bDirtyPreset )
+{
+	padthv1widget::updateDirtyPreset(bDirtyPreset);
+
+	if (m_pPadth) {
+		if (bDirtyPreset && !m_pPadth->presetName().isEmpty())
+			m_pPadth->setPresetDirty(true);
+		updatePresetPlaceholder();
+	}
+}
+
+void padthv1widget_lv2::updatePresetPlaceholder (void)
+{
+	if (m_pPadth == nullptr)
+		return;
+
+	QString sPlaceholder = m_pPadth->presetName();
+	if (!sPlaceholder.isEmpty() && m_pPadth->isPresetDirty())
+		sPlaceholder += '*';
+
+	setPresetPlaceholder(sPlaceholder);
 }
 
 

@@ -1028,6 +1028,12 @@ void padthv1widget::clearPreset (void)
 }
 
 
+void padthv1widget::setPresetPlaceholder ( const QString& sPreset )
+{
+	m_ui.Preset->setPresetPlaceholder(sPreset);
+}
+
+
 // Preset renewal.
 void padthv1widget::newPreset (void)
 {

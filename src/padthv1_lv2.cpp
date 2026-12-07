@@ -493,6 +493,14 @@ static LV2_State_Status padthv1_lv2_state_save ( LV2_Handle instance,
 		eState.appendChild(eTuning);
 	}
 
+	if (!pPlugin->presetName().isEmpty()) {
+		QDomElement ePreset = doc.createElement("preset");
+		ePreset.setAttribute("name", pPlugin->presetName());
+		if (pPlugin->isPresetDirty())
+			ePreset.setAttribute("dirty", "1");
+		eState.appendChild(ePreset);
+	}
+
 	doc.appendChild(eState);
 
 	const QByteArray data(doc.toByteArray());
@@ -560,6 +568,11 @@ static LV2_State_Status padthv1_lv2_state_restore ( LV2_Handle instance,
 				else
 				if (eChild.tagName() == "tuning")
 					padthv1_param::loadTuning(pPlugin, eChild);
+				else
+				if (eChild.tagName() == "preset") {
+					pPlugin->setPresetName(eChild.attribute("name"));
+					pPlugin->setPresetDirty(eChild.attribute("dirty").toInt() > 0);
+				}
 			}
 		}
 	}
@@ -620,8 +633,11 @@ void padthv1_lv2::select_program ( uint32_t bank, uint32_t program )
 #endif	// CONFIG_LV2_PROGRAMS
 
 
-void padthv1_lv2::updatePreset ( bool /*bDirty*/ )
+void padthv1_lv2::updatePreset ( bool bDirty )
 {
+	if (bDirty && !m_sPresetName.isEmpty())
+		m_bPresetDirty = true;
+
 	if (m_schedule /*&& bDirty*/) {
 		padthv1_lv2_worker_message mesg;
 		mesg.atom.type = m_urids.state_StateChanged;
